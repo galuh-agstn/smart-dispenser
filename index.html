@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dispenser Air Pintar</title>
+  
+  <!-- Font Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Unicons Icon CSS (via unpkg) -->
+  <link rel="stylesheet" href="https://unpkg.com/@iconscout/unicons@4.0.8/css/line.css">
+  
+  <!-- Tailwind CSS untuk styling cepat dan responsif -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ---------------------------------------------------------
+       Animasi Splash Screen (Tetesan Air & Riak)
+       --------------------------------------------------------- */
+    @keyframes drop {
+      0% {
+        transform: translateY(-80px) rotate(45deg) scale(0.8, 1.2);
+        opacity: 0;
+      }
+      15% {
+        opacity: 1;
+      }
+      75% {
+        transform: translateY(40px) rotate(45deg) scale(1, 1);
+        opacity: 1;
+      }
+      85% {
+        transform: translateY(44px) rotate(45deg) scale(1.3, 0.7);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(44px) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes ripple {
+      0%, 74% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      75% {
+        transform: scale(0.5);
+        opacity: 0.6;
+      }
+      100% {
+        transform: scale(6);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bentuk tetesan air minimalis */
+    .droplet {
+      border-radius: 0 50% 50% 50%;
+      animation: drop 2.2s cubic-bezier(0.6, 0.04, 0.98, 0.33) infinite;
+    }
+
+    /* Efek gelombang melingkar saat air menetes */
+    .ripple {
+      animation: ripple 2.2s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 1s ease-out forwards;
+      animation-delay: 0.4s;
+    }
+
+    .animate-fade-in-delayed {
+      animation: fadeIn 1s ease-out forwards;
+      animation-delay: 0.8s;
+    }
+
+    /* ---------------------------------------------------------
+       Animasi Konten Aplikasi Utama
+       --------------------------------------------------------- */
+    @keyframes wave {
+      0% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-5px) scaleY(1.05); }
+      100% { transform: translateY(0) scaleY(1); }
+    }
+    
+    .wave-animation {
+      animation: wave 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); }
+      50% { box-shadow: 0 0 30px rgba(14, 165, 233, 0.8); }
+    }
+
+    .active-glow {
+      animation: glow 2s infinite;
+    }
+    
+    .btn-transition {
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+  </style>
+</head>
+<body class="bg-brand-50 min-h-screen flex flex-col justify-between text-slate-800 antialiased selection:bg-brand-200">
+
+  <!-- =========================================================
+       Splash Screen (Ditampilkan pertama kali)
+       ========================================================= -->
+  <div id="splash-screen" class="fixed inset-0 bg-white z-[9999] flex flex-col items-center justify-center transition-all duration-700 ease-in-out">
+    <div class="relative w-32 h-44 flex items-center justify-center mb-4">
+      <!-- Tetesan Air -->
+      <div class="droplet absolute w-5 h-5 bg-brand-500 opacity-0"></div>
+      <!-- Riak Air -->
+      <div class="ripple absolute bottom-12 w-3 h-3 border border-brand-500 rounded-full opacity-0"></div>
+      <div class="ripple absolute bottom-12 w-3 h-3 border border-brand-300 rounded-full opacity-0" style="animation-delay: 0.15s;"></div>
+    </div>
+    
+    <div class="text-center">
+      <h2 class="font-bold text-xl tracking-wider uppercase text-brand-800 opacity-0 animate-fade-in">
+        Smart Dispenser
+      </h2>
+      <p id="splash-sub" class="text-xs text-slate-400 mt-2 tracking-widest uppercase font-semibold opacity-0 animate-fade-in-delayed">
+        Memuat Sistem IoT...
+      </p>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-brand-100 sticky top-0 z-50 transition-all duration-300">
+    <div class="max-w-md mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i class="uil uil-tear text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm tracking-wide uppercase text-brand-800">Smart Dispenser</h1>
+          <p class="text-xs text-slate-400">IoT Control Panel</p>
+        </div>
+      </div>
+      <!-- Status Indikator Koneksi -->
+      <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full" id="connection-badge">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" id="connection-dot"></span>
+        <span class="text-[10px] font-semibold text-slate-500 tracking-wider uppercase" id="connection-text">Menghubungkan...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-md w-full mx-auto px-6 py-8 flex flex-col justify-center items-center gap-8">
+    
+    <!-- Status Card -->
+    <div class="w-full bg-white rounded-3xl p-6 shadow-xl shadow-brand-100/40 border border-white flex flex-col items-center gap-6 relative overflow-hidden">
+      <!-- Ornamen latar belakang abstrak -->
+      <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-brand-50/50 -z-10"></div>
+      
+      <!-- Ilustrasi/Status Dispenser -->
+      <div class="relative w-36 h-36 flex items-center justify-center">
+        <!-- Lingkaran Luar -->
+        <div class="absolute inset-0 rounded-full border-4 border-dashed border-brand-100 animate-[spin_40s_linear_infinite]"></div>
+        
+        <!-- Status Lingkaran Utama -->
+        <div id="status-bg" class="w-28 h-28 rounded-full bg-slate-50 flex flex-col items-center justify-center transition-all duration-500 shadow-inner">
+          <i id="status-icon" class="uil uil-wind-gust text-4xl text-slate-400 transition-all duration-500"></i>
+          <span id="status-label" class="text-xs font-bold uppercase tracking-widest mt-2 text-slate-400 transition-all duration-500">SIAGA</span>
+        </div>
+      </div>
+
+      <!-- Detail Keterangan Aliran -->
+      <div class="w-full text-center">
+        <p class="text-xs text-slate-400 uppercase tracking-widest font-medium">Status Pengisian</p>
+        <h3 id="flow-description" class="font-bold text-lg text-slate-700 mt-1">Sistem Siap Digunakan</h3>
+      </div>
+    </div>
+
+    <!-- Tombol Kontrol Utama -->
+    <div class="w-full flex flex-col items-center gap-4">
+      <p class="text-xs text-slate-400 uppercase tracking-widest font-medium text-center">Kontrol Manual Pompa</p>
+      
+      <!-- Tombol ON / OFF Terintegrasi -->
+      <button 
+        id="pump-btn" 
+        disabled
+        class="w-full bg-slate-200 text-slate-400 font-semibold py-5 px-8 rounded-2xl btn-transition flex items-center justify-center gap-3 shadow-md cursor-not-allowed text-base tracking-wider select-none"
+      >
+        <i id="btn-icon" class="uil uil-play-circle text-xl"></i>
+        <span id="btn-text">MEMUAT FIREBASE...</span>
+      </button>
+
+      <p class="text-[10px] text-slate-400 text-center max-w-[280px]">
+        Pompa akan mati otomatis jika air di dalam gelas sudah menyentuh batas penuh sensor
+      </p>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-6 border-t border-brand-100 bg-white/40">
+    <div class="max-w-md mx-auto px-6 text-center">
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       Modal No Internet (z-index 10000 agar berada di atas Splash Screen)
+       ========================================================= -->
+  <div id="no-internet-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[10000] flex items-center justify-center px-6 hidden transition-all duration-300">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-8 shadow-2xl text-center flex flex-col items-center gap-5 border border-slate-100 animate-fade-in">
+      <div class="w-16 h-16 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500 animate-pulse">
+        <i class="uil uil-wifi-slash text-3xl"></i>
+      </div>
+      <div>
+        <h4 class="font-bold text-slate-800 text-lg">Tidak Ada Koneksi Internet</h4>
+        <p class="text-sm text-slate-500 mt-2 leading-relaxed">Dashboard membutuhkan koneksi internet aktif untuk memantau dan mengontrol dispenser air pintar secara realtime.</p>
+      </div>
+      <div class="flex items-center gap-2 bg-slate-50 px-4 py-2.5 rounded-full border border-slate-100 w-full justify-center">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mencari Sinyal kembali...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Error Firebase (Jika koneksi internet ada tapi db bermasalah) -->
+  <div id="error-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[9998] flex items-center justify-center px-6 hidden">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center flex flex-col items-center gap-4">
+      <div class="w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-500">
+        <i class="uil uil-exclamation-triangle text-2xl"></i>
+      </div>
+      <div>
+        <h4 class="font-bold text-slate-800 text-lg">Koneksi Terputus</h4>
+        <p class="text-sm text-slate-500 mt-1" id="error-message">Gagal menyambungkan ke basis data Firebase.</p>
+      </div>
+      <button onclick="window.location.reload()" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 rounded-xl transition duration-300 shadow-md shadow-brand-500/10">
+        Coba Hubungkan Kembali
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase Scripts v8 (Legacy SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+  <script>
+    // Konfigurasi Firebase
+    const firebaseConfig = {
+      databaseURL: "https://iotproject-babf3-default-rtdb.firebaseio.com/"
+    };
+
+    // Inisialisasi Firebase
+    let app, db;
+    try {
+      app = firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    } catch (e) {
+      console.error("Kesalahan inisialisasi Firebase:", e);
+    }
+
+    // Ambil elemen DOM
+    const pumpBtn = document.getElementById('pump-btn');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnText = document.getElementById('btn-text');
+    
+    const statusBg = document.getElementById('status-bg');
+    const statusIcon = document.getElementById('status-icon');
+    const statusLabel = document.getElementById('status-label');
+    const flowDescription = document.getElementById('flow-description');
+    
+    const connectionBadge = document.getElementById('connection-badge');
+    const connectionDot = document.getElementById('connection-dot');
+    const connectionText = document.getElementById('connection-text');
+    
+    const errorModal = document.getElementById('error-modal');
+    const errorMessage = document.getElementById('error-message');
+    
+    const splashScreen = document.getElementById('splash-screen');
+    const splashSubText = document.getElementById('splash-sub');
+    const noInternetModal = document.getElementById('no-internet-modal');
+
+    // State Pelacakan Koneksi & Waktu Splash Screen
+    let timerFinished = false;
+    let splashDismissed = false;
+    let currentPumpStatus = 0;
+
+    // Fungsi menampilkan & menyembunyikan modal offline
+    function checkNetworkStatus() {
+      if (!navigator.onLine) {
+        noInternetModal.classList.remove('hidden');
+        if (!splashDismissed) {
+          splashSubText.textContent = "Koneksi Terputus...";
+          splashSubText.classList.add('text-rose-500');
+        }
+      } else {
+        noInternetModal.classList.add('hidden');
+        if (!splashDismissed) {
+          splashSubText.textContent = "Memuat Sistem IoT...";
+          splashSubText.classList.remove('text-rose-500');
+        }
+        // Jika timer 3 detik sudah berakhir dan internet kembali menyala, hilangkan splash screen
+        if (timerFinished) {
+          dismissSplashScreen();
+        }
+      }
+    }
+
+    // Dengarkan perubahan status browser secara realtime
+    window.addEventListener('online', checkNetworkStatus);
+    window.addEventListener('offline', checkNetworkStatus);
+
+    // Fungsi untuk menutup splash screen
+    function dismissSplashScreen() {
+      if (!splashDismissed && navigator.onLine) {
+        splashDismissed = true;
+        splashScreen.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => {
+          splashScreen.remove();
+        }, 700);
+      }
+    }
+
+    // Mulai inisialisasi awal saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      // Periksa status koneksi pertama kali
+      checkNetworkStatus();
+
+      // Jalankan hitung mundur minimal splash screen (3 detik)
+      setTimeout(() => {
+        timerFinished = true;
+        // Hanya tutup splash screen jika ada koneksi internet
+        if (navigator.onLine) {
+          dismissSplashScreen();
+        }
+      }, 3000);
+    });
+
+    // Fungsi menampilkan error modal database
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorModal.classList.remove('hidden');
+    }
+
+    // Memantau status sinkronisasi ke server Firebase
+    if (db) {
+      const connectedRef = db.ref(".info/connected");
+      connectedRef.on("value", (snap) => {
+        if (snap.val() === true) {
+          connectionBadge.className = "flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-full transition-all duration-300";
+          connectionDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+          connectionText.className = "text-[10px] font-semibold text-emerald-600 tracking-wider uppercase";
+          connectionText.textContent = "Online";
+          
+          pumpBtn.disabled = false;
+          pumpBtn.classList.remove('cursor-not-allowed', 'bg-slate-200', 'text-slate-400');
+        } else {
+          connectionBadge.className = "flex items-center gap-2 bg-rose-50 px-3 py-1.5 rounded-full transition-all duration-300";
+          connectionDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse";
+          connectionText.className = "text-[10px] font-semibold text-rose-600 tracking-wider uppercase";
+          connectionText.textContent = "Offline";
+        }
+      });
+
+      // Jalur database status pompa: /dispenser/pump_status
+      const pumpStatusRef = db.ref("/dispenser/pump_status");
+
+      // Dengarkan database secara realtime
+      pumpStatusRef.on("value", (snapshot) => {
+        const val = snapshot.val();
+        currentPumpStatus = val === null ? 0 : val;
+        updateUI(currentPumpStatus);
+      }, (error) => {
+        console.error("Gagal membaca database:", error);
+        showError("Izin database ditolak atau salah konfigurasi.");
+      });
+    } else {
+      showError("Gagal terhubung dengan layanan cloud database.");
+    }
+
+    // Fungsi memperbarui UI berdasarkan status pompa (0 atau 1)
+    function updateUI(status) {
+      if (status === 1) {
+        pumpBtn.className = "w-full bg-brand-500 hover:bg-brand-600 active:scale-95 text-white font-semibold py-5 px-8 rounded-2xl btn-transition flex items-center justify-center gap-3 shadow-lg shadow-brand-500/30 active-glow text-base tracking-wider cursor-pointer";
+        btnIcon.className = "uil uil-pause-circle text-xl animate-spin-slow";
+        btnText.textContent = "MATIKAN POMPA";
+
+        statusBg.className = "w-28 h-28 rounded-full bg-brand-50 flex flex-col items-center justify-center transition-all duration-500 shadow-inner wave-animation";
+        statusIcon.className = "uil uil-tear text-4xl text-brand-500 transition-all duration-500";
+        statusLabel.className = "text-xs font-bold uppercase tracking-widest mt-2 text-brand-500 transition-all duration-500";
+        statusLabel.textContent = "PUMPING";
+        
+        flowDescription.textContent = "Air sedang dialirkan ke dalam gelas...";
+        flowDescription.className = "font-bold text-lg text-brand-600 mt-1 transition-all duration-300";
+      } else {
+        pumpBtn.className = "w-full bg-white border-2 border-slate-200 hover:border-brand-500 active:scale-95 text-slate-600 hover:text-brand-600 font-semibold py-5 px-8 rounded-2xl btn-transition flex items-center justify-center gap-3 shadow-md hover:shadow-lg hover:shadow-brand-500/10 text-base tracking-wider cursor-pointer";
+        btnIcon.className = "uil uil-play-circle text-xl";
+        btnText.textContent = "HIDUPKAN POMPA";
+
+        statusBg.className = "w-28 h-28 rounded-full bg-slate-50 flex flex-col items-center justify-center transition-all duration-500 shadow-inner";
+        statusIcon.className = "uil uil-wind-gust text-4xl text-slate-400 transition-all duration-500";
+        statusLabel.className = "text-xs font-bold uppercase tracking-widest mt-2 text-slate-400 transition-all duration-500";
+        statusLabel.textContent = "SIAGA";
+        
+        flowDescription.textContent = "Sistem siap digunakan";
+        flowDescription.className = "font-bold text-lg text-slate-700 mt-1 transition-all duration-300";
+      }
+    }
+
+    // Event listener untuk tombol ON/OFF
+    pumpBtn.addEventListener('click', () => {
+      if (!navigator.onLine) return; // Cegah aksi jika offline
+
+      const nextStatus = currentPumpStatus === 1 ? 0 : 1;
+      pumpBtn.classList.add('scale-95');
+      setTimeout(() => pumpBtn.classList.remove('scale-95'), 150);
+
+      if (db) {
+        db.ref("/dispenser/pump_status").set(nextStatus)
+          .catch((error) => {
+            console.error("Gagal memperbarui database:", error);
+            showError("Gagal mengirim perintah pengisian air.");
+          });
+      }
+    });
+  </script>
+</body>
+</html>
